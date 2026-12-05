@@ -1,0 +1,249 @@
+// Render Timelapse recording format 0.1.
+//
+// This is documentation (JSONC), not a literal recording. Quoted type names
+// such as "float" describe the value a real file contains. Format 0.1 omits
+// unchanged fields. The loader inherits them from the node/viewport sample's
+// chronological predecessor. It still reads legacy explicit *_ref files.
+
+{
+  "version": "0.1",
+  "addon": "render_timelapse",
+  "start_time": "float: Unix timestamp",
+  "save_time": "float: Unix timestamp",
+  "total_state_nodes": "int",
+  "total_viewport_entries": "int",
+
+  // Stable recording keys survive Blender object renames. Names are display
+  // metadata, never identity. Only sanitized names become readable filename
+  // stems for sidecars.
+  "object_names": {
+    "stable object key": "latest Blender display name"
+  },
+
+  // Image bytes are content-addressed and copied next to the recording.
+  // Dirty/generated buffers are saved from memory. Packed and FILE images are
+  // copied without depending on the original project after recording.
+  "assets": {
+    "Blender image name": {
+      "original": "//textures/albedo.png",
+      "copied": "assets_YYYYMMDD_HHMMSS/hash/Image_hash.png",
+      "hash": "first 20 hex digits of SHA-256",
+      "source": "FILE | GENERATED | ..."
+    }
+  },
+
+  // An object material slot stores only a snapshot ID. The native .blend is
+  // the lossless representation (node groups and pointer dependencies). The
+  // JSON snapshot is a portable fallback and supports asset relinking.
+  "materials": {
+    "material snapshot ID": {
+      "datablock": "Material display name",
+      "library": "materials_YYYYMMDD_HHMMSS/Material_hash.blend",
+      "snapshot": {
+        "name": "Material display name",
+        "use_nodes": true,
+        "diffuse_color": ["r", "g", "b", "a"],
+        "metallic": "float",
+        "roughness": "float",
+        "properties": {},
+        "image_assets": {
+          "image name": {
+            "copied": "revision-specific asset path",
+            "hash": "content hash"
+          }
+        },
+        "node_tree": {
+          "nodes": [
+            {
+              "bl_idname": "ShaderNodeBsdfPrincipled",
+              "name": "Principled BSDF",
+              "location": ["x", "y"],
+              "properties": {},
+              "inputs": [
+                {"index": 0, "identifier": "Base Color", "value": [1, 1, 1, 1]}
+              ]
+            }
+          ],
+          "links": [
+            {"from_node": 0, "from_socket": 0, "to_node": 1, "to_socket": 0}
+          ]
+        },
+        "node_groups": {}
+      }
+    }
+  },
+
+  // Each viewport sample stores only fields that changed since the previous
+  // sample. "state" links it to a state-tree branch. Abandoned-branch samples
+  // are removed when a render timeline is built.
+  "viewport": [
+    {
+      "id": 0,
+      "t": "float",
+      "state": 0,
+      "loc": ["x", "y", "z"],
+      "rot": ["w", "x", "y", "z"],
+      "dist": "float",
+      "persp": "PERSP | ORTHO | CAMERA",
+      "lens": "viewport focal length in millimetres"
+    },
+    {
+      "id": 1,
+      "t": "float",
+      "state": 1,
+      "rot": ["only this changed, loc/dist/persp are inherited"]
+    }
+  ],
+
+  "state_tree": {
+    "current_id": "ID of the active history head after undo/redo",
+    "nodes": [
+      {
+        "id": 0,
+        "parent_id": null,
+        "child_ids": [1],
+        "t": "float",
+        // Optional clean JPEG viewport thumbnail. Interactive recordings
+        // store a relative path. Older and headless files omit it.
+        "preview": "previews_<timestamp>/state_000000.jpg",
+        "scene": {
+          "mode": "OBJECT | EDIT_MESH | SCULPT | ...",
+          "active_object": "stable key or null",
+          "selected_objects": ["stable key"],
+          "cursor": ["x", "y", "z"],
+          "frame": "int",
+          "render_engine": "BLENDER_EEVEE | CYCLES | ...",
+          "resolution": ["width", "height", "percentage"],
+          "world_color": ["legacy r", "g", "b"],
+          "world": {
+            "color": ["r", "g", "b"],
+            "use_nodes": true,
+            "background_color": ["r", "g", "b", "a"],
+            "background_strength": "float",
+            // COLOR has no more fields. ENVIRONMENT and SKY are supported
+            // only when directly connected to Background.Color and their
+            // Vector input is unlinked. Other graphs use UNSUPPORTED.
+            "background_source": {
+              "type": "COLOR | ENVIRONMENT | SKY | UNSUPPORTED",
+              "image": "Environment image name (ENVIRONMENT only)",
+              "image_colorspace": "recorded image color space",
+              "projection": "EQUIRECTANGULAR | MIRROR_BALL",
+              "interpolation": "Linear | Closest | Cubic | Smart",
+              // State-local copy prevents a later revision of the same image
+              // name from replacing the bytes used by this state.
+              "image_asset": {
+                "original": "original Blender image path",
+                "copied": "relative portable asset path",
+                "hash": "content hash"
+              },
+              "sky_type": "SINGLE_SCATTERING | MULTIPLE_SCATTERING | PREETHAM | HOSEK_WILKIE",
+              "sun_disc": "boolean",
+              "sun_size": "float",
+              "sun_intensity": "float",
+              "sun_direction": ["x", "y", "z"],
+              "sun_elevation": "float",
+              "sun_rotation": "float",
+              "altitude": "float",
+              "air_density": "float",
+              "aerosol_density": "float",
+              "ozone_density": "float",
+              "turbidity": "float",
+              "ground_albedo": "float"
+            }
+          }
+        },
+        "objects": {
+          "stable object key": {
+            "name": "Current display name",
+            "object_uid": "Blender session_uid",
+            "location": ["x", "y", "z"],
+            "rotation": ["Euler x", "Euler y", "Euler z"],
+            "rotation_mode": "original Blender rotation mode",
+            "rotation_quaternion": ["canonical w", "x", "y", "z"],
+            "scale": ["x", "y", "z"],
+            "visible_viewport": true,
+            "visible_render": true,
+            "visible_select": true,
+            "parent": "stable parent key or null",
+            "matrix_parent_inverse": "4x4 rows preserving Keep Transform parenting",
+            "matrix_world": "4x4 world transform rows for parent-change playback",
+            "collections": ["Collection"],
+            "data_type": "MESH | CURVE | FONT | CAMERA | LIGHT | ...",
+            "data_name": "original Blender datablock name",
+
+            // Evaluated snapshots already include visible modifiers/Geometry
+            // Nodes and must not have those modifiers applied again on replay.
+            "mesh_is_evaluated": true,
+            "modifiers": [
+              {"name": "Subdivision", "type": "SUBSURF", "show_viewport": true}
+            ],
+            "material_slots": [
+              {"name": "Paint", "snapshot": "material snapshot ID", "link": "DATA"},
+              null,
+              {"name": "Decal", "snapshot": "another ID", "link": "OBJECT"}
+            ],
+
+            // During recording a mesh may be full, sparse, or patch-based.
+            // Finalized bundles replace it with this cumulative sidecar ref.
+            "mesh": {
+              "file": "meshes_YYYYMMDD_HHMMSS/Object_hash.json.zst",
+              "idx": 0
+            },
+
+            "light": {
+              "light_type": "POINT | SUN | SPOT | AREA",
+              "color": ["r", "g", "b"],
+              "energy": "float",
+              "use_shadow": "bool",
+              "shadow_soft_size": "float",
+              "shape": "AREA shape",
+              "size": "AREA width",
+              "size_y": "AREA height",
+              "spread": "AREA spread",
+              "spot_size": "SPOT cone angle",
+              "spot_blend": "SPOT edge blend",
+              "angle": "SUN field"
+            },
+            "light_probe": {
+              "probe_type": "SPHERE | PLANE | VOLUME",
+              "influence_distance": "float",
+              "falloff": "float",
+              "resolution_x": "VOLUME grid X",
+              "resolution_y": "VOLUME grid Y",
+              "resolution_z": "VOLUME grid Z",
+              "intensity": "VOLUME bake intensity"
+            }
+          }
+        }
+      },
+
+      // A delta node contains only values that changed. Explicit null clears a
+      // value (for example, unparenting). Deletion is an explicit tombstone.
+      {
+        "id": 1,
+        "parent_id": 0,
+        "child_ids": [2, 3],
+        "t": "float",
+        "scene": {"active_object": null},
+        "objects": {
+          "stable object key": {
+            "parent": null,
+            "location": [1, 2, 3],
+            "mesh": {"file": "same sidecar", "idx": 1}
+          },
+          "deleted stable key_removed": true
+        }
+      }
+    ]
+  }
+}
+
+// A resolved mesh sidecar entry has this shape:
+// {
+//   "vertices": [[x,y,z], ...], "edges": [[a,b], ...],
+//   "faces": [[a,b,c,...], ...], "topology_hash": "...",
+//   "face_material_indices": [0, ...], "face_smooth": [true, ...],
+//   "uv_data": {"UVMap": [[u,v], ...]},
+//   "color_data": {"Color": {"domain":"CORNER", "data_type":"FLOAT_COLOR", "values": [...] }},
+//   "attributes": [{"name":"attr", "domain":"POINT", "data_type":"FLOAT", "property":"value", "values":[...]}]
+// }
