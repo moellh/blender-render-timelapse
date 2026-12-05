@@ -1,3 +1,5 @@
+<img src="docs/icon.svg" alt="Render Timelapse icon" width="128" align="right">
+
 # Render Timelapse
 
 Blender add-on that records your modelling process and renders it as a
