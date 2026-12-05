@@ -4,15 +4,21 @@ version = "0.1.0"
 name = "Render Timelapse"
 tagline = "Record your Blender editing process and create a timelapse video"
 maintainer = "Henrik Möllmann"
+website = "https://github.com/moellh/blender-render-timelapse"
 type = "add-on"
 blender_version_min = "5.1.0"
 license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 Henrik Möllmann"]
 tags = ["Development"]
-platforms = ["linux-x64"]
-
 [permissions]
 files = "Save and load recording data"
 
 [build]
-paths_exclude_pattern = ["__pycache__/", ".git", "*.zip", "node_modules/"]
+paths_exclude_pattern = [
+    "__pycache__",
+    "**/__pycache__/**",
+    "*.py[cod]",
+    ".git",
+    "*.zip",
+    "node_modules",
+]
