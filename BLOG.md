@@ -2,6 +2,14 @@
 
 > Note that this Blog is in reverse chronological order, i.e. newest update on top.
 
+## until 2026-08-03
+
+- Some further add-on adjustments against incomplete functionality in recorded video:
+    - Adapt "Warn at (MB)" UI slider to check all compressed files, not just the quite small & uncompressed main json file. Also now shows an actual popup and warning in the panel. Note that meshes during recording are stored in the compressed main json and only after stopping the recording in separate files to improve performance & avoid corrupt files.
+    - Removed "Export" section from UI where user could select export as uncompressed, gzipped, or compression via zstd. Instead, since Python supports zstd natively since 3.14, use zstd compression by default and if Python is older than 3.14, fallback to gzip compression. Thus, removed uncompressed export and uncompressed main json only exists during recording. Notably, Blender's bundled Python currently is Python 3.13.13 in Blender 5.2. Since my Blender installation uses the system installed Python (version 3.14.6 currently), it would use zstd and "normal" Blender installs gzip.
+    - Fix live-preview image position in History UI panel, because image was scaled wrongly in the panel, in particular unnecessarily moved down.
+- Create video demoing the add-on capabilities
+
 ## until 2026-07-15
 
 - Filter out viewport samples from undone actions
@@ -26,7 +34,7 @@
 - Fixed sculpting to not flicker in rendering. Grouped DepsGraph updates by brush-stroke lifetime, so mesh update is triggered on stroke finish. Still noticable lags.
 - Added additional second at end of rendering to briefly see finished result before video ends.
 - For camera interpolation, removed setting interpolating between viewport entries (creating smoothened curve between viewport entires, exactly interpolating them), since keeping this one fully enabled always looks best. Though, added easing UI slider which controls camera speed at start & end to not abruply stop before state changes.
-- Create demo videos for presentation with super-basic planned live demo, but 
+- Create demo videos for presentation with super-basic planned live demo, but
 
 ## until 2026-07-07
 
