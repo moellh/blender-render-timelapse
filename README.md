@@ -5,7 +5,9 @@ timelapse video. Instead of screen-recording the Blender UI, it stores the
 scene states and viewport movements while you work and later renders them as
 a clean animation.
 
-Demo video (5 min): [Render Timelapse.mp4](video/Render%20Timelapse.mp4)
+Demo video (5 min):
+
+https://github.com/user-attachments/assets/2d3594e8-60fe-4f70-8205-70198636617d
 
 ## Features
 
