@@ -1,36 +1,78 @@
-# Render-Timelapse
+# Render Timelapse
 
-Blender add-on which generates timelapse video of rendered scene from recorded edits in Blender.
+Blender add-on that records your modelling process and renders it as a
+timelapse video. Instead of screen-recording the Blender UI, it stores the
+scene states and viewport movements while you work and later renders them as
+a clean animation.
 
-- See [BLOG.md](./BLOG.md) for changes made during development.
-- See [TODO.md](./TODO.md) for open (& closed) tasks that need to be implemented.
+Demo video (5 min): [Render Timelapse.mp4](video/Render%20Timelapse.mp4)
 
-## Local Installation
+## Features
 
-1. Go to `Edit > Preferences > Get Extensions > Add Extensions Repository > Add Local Repositor`.
-2. Set `Name`, e.g. to "Render Timelapse".
-3. Activate `Custom Directory` and set to directory of the repo.
-4. Press `Create`.
-5. Go to `Add-ons`, find Render Timelapse, and activate it.
+- Records mesh edits, sculpting, modifiers and Geometry Nodes, materials and
+  textures, transforms, lights, World background and viewport navigation.
+- Follows Blender's undo history, so undone work is left out of the video.
+- Renders in a separate background Blender process with interpolated camera
+  movement and animated transitions between states.
+- History panel to browse, preview and restore recorded states, including
+  undone branches.
 
-## Repo Structure
+## Requirements
 
-TODO: State repo structure as tree when file structure is better known.
+Blender 5.1 or newer. No additional Python packages are needed.
 
-## Recorded Data
+## Installation
 
-> See [TODO.md](/TODO.md) for further/future recorded data, which are currently not part.
+Build the extension:
 
-- ...
+```bash
+blender --command extension build --source-dir render_timelapse --output-dir dist
+```
 
+In Blender, open `Edit > Preferences > Get Extensions`, choose
+`Install from Disk...` in the menu in the top right and select
+`dist/render_timelapse-0.1.0.zip`.
 
-### Not recorded
+For development, add this repository as a local extension repository instead
+(`Get Extensions > Repositories > + > Add Local Repository`).
 
-> Usually because not relevant to recording because implicitly tracked or beyond current scope.
+## Usage
 
-Implicitly tracked / Not necessary to track:
-- [Constraints](https://docs.blender.org/manual/en/latest/animation/constraints/index.html)
-- [Armatures](https://docs.blender.org/manual/en/latest/animation/armatures/index.html)
+The panels are in the 3D Viewport sidebar (`N`) under "Render Timelapse".
 
-Beyond current scope:
-- Animation data
+1. **Recording:** choose an output directory, press "Start Recording", model as
+   usual and press "Stop Recording".
+2. **Rendering:** the finished recording is loaded automatically. Adjust
+   camera, timing and render settings and press "Render Timelapse".
+3. **History:** browse and preview the recorded states, restore one or switch
+   between undo branches.
+
+A recording consists of a compressed main file and folders for meshes,
+materials, assets and previews, so keep them together when moving a
+recording. The format is described in
+[JSON_TEMPLATE.jsonc](docs/export-template/JSON_TEMPLATE.jsonc).
+
+## Limitations
+
+- Animation keyframes, simulations, Grease Pencil, volumes, point clouds and
+  collection hierarchy are not replayed.
+- Very large recordings load all mesh states before rendering.
+- Dyntopo and Multires sculpting is not tested in long sessions yet.
+
+Open tasks are in [TODO.md](TODO.md), the development blog is
+[BLOG.md](BLOG.md) and the presentation slides are in [slides](slides).
+
+## Development
+
+```bash
+pip install -r requirements.txt
+pytest -q
+for t in tests/blender_*.py; do
+  blender --background --factory-startup --python-exit-code 1 --python "$t" || break
+done
+```
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE). Third-party assets in `slides/` and
+`video/` have their own licenses, see the README files next to them.
