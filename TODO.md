@@ -1,34 +1,31 @@
 # Tasks
 
-## Modelling
+This list contains only remaining work. Implemented behavior is described in
+`README.md` and covered by the regression suites.
 
-Recording, Storing, Rendering:
-- [ ] Materials, Textures
-- [ ] Shading
-- [ ] Geometry Nodes
-- [ ] Modifiers
-- [ ] Changes by Scripts. Maybe simply animate larger changes
-- [ ] Curves
-- [ ] Scene Scale
+## MVP
 
-## Rendering
+### Recording and replay
 
-- [ ] Animations
-    - [ ] Create List of what needs animating
-- [ ] Camera movement
-- [ ] Adaptive Timing
+- [ ] Validate Dyntopo capture interactively across a longer sculpting session
+- [ ] Add exact UDIM/sequence/movie asset bundling (ordinary and packed images work)
 
-## Demos
+### Timelapse rendering
 
-- [ ] Learn larger model creation process, e.g. car with materials from front-back-side-top reference images.
+- [ ] Record viewport projection extents for exact orthographic framing
+- [ ] Track and replay authored Blender animation/keyframe data
 
-## Further Tasks / Stretch Goals
+## Performance and resilience
 
+- [ ] Roll very large/hour-long recordings into linked parts at a configured limit
+- [ ] Stream/chunk mesh sidecars rather than loading every version at once
+- [ ] Lazily pre-bake a bounded window of render states for very large histories
+- [ ] Add a large-scene/Sponza soak benchmark with callback-latency and memory budgets
+
+## Broader format support
+
+- [ ] Workflow/operator analysis beyond visible dependency-graph results
+- [ ] Collection hierarchy and collection visibility animation
 - [ ] Grease Pencil
-- [ ] Curves
-- [ ] Groups, Collections
-- [ ] Lattice
-- [ ] Volume, Point Cloud
-- [ ] Particles
-- [ ] State-tree in UI with live-preview
-- [ ] Handle object renaming: Mesh files use `<object_name>.json.zst` as key. Renaming an object breaks the link.
+- [ ] Armature and lattice deformation source data
+- [ ] Volume, point-cloud, particle, and simulation-specific replay
